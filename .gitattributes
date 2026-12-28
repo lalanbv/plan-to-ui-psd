@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.ttf binary
+# Preserve upstream font notice bytes for the same manifest hash on all platforms.
+assets/fonts/NotoSansTC-OFL.txt -text whitespace=-blank-at-eol

@@ -1,0 +1,4 @@
+interface:
+  display_name: "策劃案轉分層 UI 設計"
+  short_description: "從原始策劃設計版面和狀態，每個畫面交付一份可匯入 Unity 的分層 PSD"
+  default_prompt: "請用 $plan-to-ui-psd 讀取我的策劃案，依內容設計各畫面與必要狀態，檢查預覽後交付可編輯的 UGUI PSD、共用素材和匯入清單。"

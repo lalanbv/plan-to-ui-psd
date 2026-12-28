@@ -1,0 +1,121 @@
+{
+  "version": "0.8.0",
+  "independent": [
+    {
+      "project": "StyleStudy",
+      "psds": 6,
+      "groups": 120,
+      "layers": 128,
+      "texts": 49
+    }
+  ],
+  "reopened": [
+    true,
+    true
+  ],
+  "tolerance": 16,
+  "summaries": [
+    {
+      "view": "radar",
+      "size": [
+        960,
+        540
+      ],
+      "pixels": 518400,
+      "changed": 13520,
+      "nonText": 9,
+      "preview": "0234e85b119c3d6826935fbfcca9dbe664addd67bcda6e1f9aa41ea4bbf8d9dc",
+      "unity6": "7656cca4c492a14499a849fae09eaf8862523b98fa5896e45394c6a8cd670a8d",
+      "unity2022": "7656cca4c492a14499a849fae09eaf8862523b98fa5896e45394c6a8cd670a8d",
+      "psd": "f537d32fcaf537242341aadcb7b269f3f4617ef17af1a5ee5327111c67bec6d3",
+      "texts": 10,
+      "layers": 16,
+      "hits": 1
+    },
+    {
+      "view": "lake",
+      "size": [
+        960,
+        540
+      ],
+      "pixels": 518400,
+      "changed": 10823,
+      "nonText": 0,
+      "preview": "0404f0d75f7835a6e85b24842f15623d5bc0b170ddb31d9b1f1c454cf84f6a46",
+      "unity6": "3d3479de675a6f510b13c714a1ac4e262dc15e067a8ebb11566b1ab995fcf349",
+      "unity2022": "3d3479de675a6f510b13c714a1ac4e262dc15e067a8ebb11566b1ab995fcf349",
+      "psd": "326332394943906a8d56b6c6686d0a902b862c144cefb08bbd5afae91d6c4152",
+      "texts": 6,
+      "layers": 16,
+      "hits": 2
+    },
+    {
+      "view": "bag",
+      "size": [
+        960,
+        540
+      ],
+      "pixels": 518400,
+      "changed": 11109,
+      "nonText": 0,
+      "preview": "6c4bf58c3d736d9807df048a575d4f357a05e86f14d37886ba8244a5ff92cdde",
+      "unity6": "90aa96c8cc59f2e52eb5ac6fb248c7c9579425cbedda57e599e72c40c17a9a01",
+      "unity2022": "90aa96c8cc59f2e52eb5ac6fb248c7c9579425cbedda57e599e72c40c17a9a01",
+      "psd": "fcde7d5a079b108a811a39000e04fcfd9ecb14bd9e7178401f28d2e8511d9791",
+      "texts": 14,
+      "layers": 36,
+      "hits": 1
+    },
+    {
+      "view": "cafe",
+      "size": [
+        960,
+        540
+      ],
+      "pixels": 518400,
+      "changed": 11993,
+      "nonText": 0,
+      "preview": "0d5345f4d4242c5ae4d859b68edca049a0d687fe554e5e104f7295921c0a494a",
+      "unity6": "cab4b8279c0f0717a27f66c3f32ddb37d31179cd1293147e32a54d5b2dac527c",
+      "unity2022": "cab4b8279c0f0717a27f66c3f32ddb37d31179cd1293147e32a54d5b2dac527c",
+      "psd": "47074a295e404d4b482fcbd835ece4f6caef2dd08bbb1f127bae4d481c6b0a10",
+      "texts": 6,
+      "layers": 23,
+      "hits": 1
+    },
+    {
+      "view": "beats",
+      "size": [
+        480,
+        854
+      ],
+      "pixels": 409920,
+      "changed": 6381,
+      "nonText": 0,
+      "preview": "cefeebb422f6b68b673549c8e5ac363237319dec23055dee4db7ac5d1af025b7",
+      "unity6": "39069920d3211e63c797d71334660f4ef1da0a8df8ae6281ae94a19b9058b350",
+      "unity2022": "39069920d3211e63c797d71334660f4ef1da0a8df8ae6281ae94a19b9058b350",
+      "psd": "bd53871653efd870aef51945ca3b5cab70641229f07c67101e05e81d9a286c1b",
+      "texts": 8,
+      "layers": 27,
+      "hits": 1
+    },
+    {
+      "view": "cards",
+      "size": [
+        480,
+        854
+      ],
+      "pixels": 409920,
+      "changed": 6893,
+      "nonText": 0,
+      "preview": "a4ff85a466266c9594b06af08e18c87da2f272a70a60ee735492563347d2b2fb",
+      "unity6": "176f9d57f674838756318da3d99e370f9a8ba0271cc6c3f6b4e125135332071d",
+      "unity2022": "176f9d57f674838756318da3d99e370f9a8ba0271cc6c3f6b4e125135332071d",
+      "psd": "6c4deabce6042a06d309c66b223e7e1e94b618e46df513c79f22b771b8cb6d10",
+      "texts": 5,
+      "layers": 10,
+      "hits": 1
+    }
+  ]
+}

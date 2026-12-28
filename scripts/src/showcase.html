@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>介面試走</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1520;color:#f5f8ff;font:15px/1.55 system-ui,sans-serif}header,footer,nav,main{width:min(96vw,1536px);margin:auto}header,footer,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 0}h1{font-size:21px;margin:0 auto 0 0}.tools{gap:5px}button{border:1px solid #34495c;border-radius:8px;color:#e4edf4;background:#172738;cursor:pointer;font:inherit;padding:8px 15px}button:focus-visible{outline:3px solid #ffe58d}button:disabled{opacity:.43;cursor:default}button:hover:enabled{border-color:#f2d17b}button[aria-pressed=true]{color:#172136;background:#ffd276;border-color:#ffd276;font-weight:700}main{display:grid;place-items:center;background:#060d14;border:1px solid #243547;border-radius:12px;overflow:hidden}#frame{position:relative;max-width:100%;line-height:0}#frame img{display:block;width:100%;height:auto}#zones button{position:absolute;padding:0;border:0;background:transparent;color:transparent;outline-offset:-3px}#zones button:hover:enabled,#zones button:focus-visible,#frame.guides #zones button:enabled{outline:3px solid #ffdf87;background:#ffdd661c}#frame.guides #zones button:disabled{outline:3px dashed white;opacity:1}nav{padding:15px 0;gap:7px}nav button{font-size:14px}footer{border-top:1px solid #2d4053;padding:12px 0 20px;color:#a6bbce}#hint{color:#f9e2a0;margin-right:auto}#proof{font-size:13px}@media(max-width:650px){header{padding:10px 0}h1{width:100%}button,nav button{font-size:12px;padding:6px 9px}footer{font-size:13px}}
+</style>
+<header><h1 id="title"></h1><div class="tools"><button id="psd">PSD 預覽</button><button id="unity">Unity 截圖</button></div><button id="guide" aria-pressed="false">顯示可點區</button><button id="back" disabled>上一步</button><button id="home">起點</button></header>
+<main><div id="frame"><img id="art" alt=""><div id="zones"></div></div></main>
+<nav id="pages" aria-label="畫面"></nav>
+<footer><span id="hint" role="status"></span><span id="proof"></span></footer>
+<script>
+'use strict';
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const visits=[];
+let current=data.entry,engine=data.rendered;
+document.title=data.title+' · 介面試走';
+el('title').textContent=data.title+'　/　介面試走';
+el('unity').hidden=!data.rendered;
+el('proof').textContent=(data.linked?'Unity 導覽已驗收　·　':'')+'離線畫面示範，無遊戲運算';
+/// <summary>只跳到內部頁面。外部行為僅顯示說明。</summary>
+function go(id){
+  if(id!==current&&data.pages.some(p=>p.id===id)){visits.push(current);current=id;}
+  show();
+}
+/// <summary>按百分比放置可點範圍，保留不同長寬比、觸控和鍵盤焦點。</summary>
+function show(){
+  const page=data.pages.find(p=>p.id===current);
+  const art=el('art');
+  art.src=engine?page.unity:page.psd;art.alt=page.title;art.width=page.w;art.height=page.h;
+  el('frame').style.width='min(96vw, '+page.w+'px, '+(page.w/page.h*74)+'vh)';
+  el('psd').setAttribute('aria-pressed',String(!engine));
+  el('unity').setAttribute('aria-pressed',String(engine));
+  el('back').disabled=visits.length===0;
+  el('hint').textContent=page.title+'　·　點選圖中按鈕，或從下方切換畫面';
+  for(const b of el('pages').children){b.setAttribute('aria-pressed',String(b.dataset.id===current));}
+  el('zones').replaceChildren();
+  for(const action of page.buttons){
+    const button=document.createElement('button'),[x,y,w,h]=action.rect;
+    button.disabled=!action.target;button.title=action.label;button.setAttribute('aria-label',action.label);
+    button.style.cssText='left:'+100*x/page.w+'%;top:'+100*y/page.h+'%;width:'+100*w/page.w+'%;height:'+100*h/page.h+'%';
+    button.onclick=()=>{
+      if(action.target.startsWith('@')){el('hint').textContent=action.effect;return;}
+      go(action.target);
+    };
+    el('zones').append(button);
+  }
+}
+for(const [index,page] of data.pages.entries()){
+  const button=document.createElement('button');
+  button.textContent=String(index+1).padStart(2,'0')+'　'+page.title;
+  button.dataset.id=page.id;button.onclick=()=>go(page.id);el('pages').append(button);
+}
+el('back').onclick=()=>{if(visits.length){current=visits.pop();show();}};
+el('home').onclick=()=>{visits.length=0;current=data.entry;show();};
+el('guide').onclick=()=>{const on=el('frame').classList.toggle('guides');el('guide').setAttribute('aria-pressed',String(on));el('guide').textContent=on?'隱藏可點區':'顯示可點區';};
+el('psd').onclick=()=>{engine=false;show();};
+el('unity').onclick=()=>{engine=true;show();};
+show();
+</script>
+</html>
