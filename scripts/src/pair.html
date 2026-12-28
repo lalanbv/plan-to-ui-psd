@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>雙稿比對</title>
+<style>
+*{box-sizing:border-box}
+body{background:#08131c;color:#f3ecda;margin:auto;width:min(96vw,3300px);font:15px/1.55 system-ui,sans-serif}
+header,nav,footer,.row,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{padding:20px 0 16px;border-bottom:1px solid #324453}
+h1{font-size:21px;font-weight:650;margin:0 auto 0 0}
+.controls{gap:3px;margin-right:8px}
+button{background:#122634;color:#c4d5db;border:1px solid #284251;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover:enabled{color:#ffdfa3;border-color:#ffdfa3}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#f8da9c;color:#181610;border-color:#f8da9c}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:3px solid #51ffe9;outline-offset:2px}
+nav{padding:14px 0 0}
+nav button{font-size:13px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+main.solo{grid-template-columns:1fr;max-width:var(--natural);margin:auto}
+figure{margin:0}
+figure[hidden],.controls[hidden]{display:none}
+figcaption{padding:17px 0 10px;color:#f7cc80;font-weight:650}
+figcaption span{color:#b1c7d3;font-weight:400;margin-left:auto}
+.frame{position:relative;background:#000;box-shadow:0 7px 24px #0005}
+img{width:100%;height:auto;display:block}
+.zones button{position:absolute;padding:0;border:0;border-radius:0;background:transparent;outline-offset:-3px}
+.zones button:enabled:hover,.zones button:focus-visible,main.guide .zones button:enabled{outline:3px solid #ffdf87;background:#ffdb6d30}
+main.guide .zones button:disabled{outline:3px dashed white;opacity:1}
+footer{padding:20px 0;color:#92abba;border-bottom:1px solid #324453}
+#hint{margin-right:auto;color:#d1e4e9}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:0}body{font-size:13px}button,nav button{padding:6px 9px}h1{width:100%}header{padding:12px 0}}
+</style>
+<header><h1 id="title"></h1>
+<div class="controls" id="source"><button id="unity">Unity 截圖</button><button id="psd">PSD 預覽</button></div>
+<div class="controls"><button id="both">並排</button><button id="left">放大 A</button><button id="right">放大 B</button></div>
+<button id="guide">可點區</button><button id="back">上一步</button><button id="home">起點</button></header>
+<nav id="pages" aria-label="畫面"></nav>
+<main id="board"></main>
+<footer><span id="hint" role="status"></span><span id="note"></span></footer>
+<script>
+'use strict';
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const visits=[];
+let current=data[0].entry,engine=data[0].rendered,focus=-1;
+document.title=el('title').textContent=data[0].title+'　/　雙稿比對';
+el('source').hidden=!engine;
+el('note').textContent='離線審稿　·　點任一稿同步切頁　·　無遊戲運算';
+/// <summary>按鍵狀態同步提供給鍵盤和讀屏使用者。</summary>
+function pressed(id,on){el(id).setAttribute('aria-pressed',String(on));}
+/// <summary>依穩定鍵同步導覽，不按圖層序號猜測對側操作。</summary>
+function go(id){
+  if(id!==current){visits.push(current);current=id;}
+  show();
+}
+/// <summary>清除舊熱區，以目前稿件的實際座標建立可操作圖層。</summary>
+function show(){
+  const board=el('board');
+  board.classList.toggle('solo',focus!==-1);
+  for(const [i,id] of ['both','left','right'].entries()){pressed(id,focus===i-1);}
+  pressed('unity',engine);pressed('psd',!engine);
+  el('back').disabled=!visits.length;
+  for(const b of el('pages').children){b.setAttribute('aria-pressed',String(b.dataset.id===current));}
+  for(const [i,design] of data.entries()){
+    const p=design.pages.find(v=>v.id===current);
+    const card=board.children[i],image=card.querySelector('img'),zones=card.querySelector('.zones');
+    card.hidden=focus!==-1&&focus!==i;
+    board.style.setProperty('--natural',p.w+'px');
+    image.alt=p.title;image.width=p.w;image.height=p.h;
+    const src=engine?p.unity:p.psd;
+    if(image.getAttribute('src')!==src){image.src=src;}
+    card.querySelector('span').textContent=p.title;
+    zones.replaceChildren();
+    for(const action of p.buttons){
+      const b=document.createElement('button'),[x,y,w,h]=action.rect;
+      b.disabled=!action.target;b.title=action.label;b.setAttribute('aria-label',action.label);
+      b.style.cssText='left:'+100*x/p.w+'%;top:'+100*y/p.h+'%;width:'+100*w/p.w+'%;height:'+100*h/p.h+'%';
+      b.onclick=()=>{
+        if(action.target.startsWith('@')){el('hint').textContent=action.effect;return;}
+        go(action.target);
+      };
+      zones.append(b);
+    }
+    el('hint').textContent=p.w+' × '+p.h+'　/　'+(engine?'Unity 截圖':'PSD 預覽')+'　/　'+current;
+  }
+}
+for(const [i,design] of data.entries()){
+  const fig=document.createElement('figure'),caption=document.createElement('figcaption');
+  caption.className='row';caption.textContent=(i?'B':'A')+'　'+design.project;
+  caption.append(document.createElement('span'));fig.append(caption);
+  const frame=document.createElement('div'),zones=document.createElement('div');
+  frame.className='frame';zones.className='zones';frame.append(document.createElement('img'),zones);
+  fig.append(frame);el('board').append(fig);
+}
+for(const [i,p] of data[0].pages.entries()){
+  const b=document.createElement('button');b.dataset.id=p.id;
+  // 同一頁的多種狀態保留副標題，必要時附上穩定鍵以避免同名。
+  const screen=p.title.split(' · ')[0];
+  let label=data[0].pages.some(q=>q!==p&&q.title.split(' · ')[0]===screen)?p.title:screen;
+  if(data[0].pages.some(q=>q!==p&&q.title===p.title)){label+=' ('+p.id+')';}
+  b.textContent=String(i+1).padStart(2,'0')+'　'+label;b.onclick=()=>go(p.id);
+  el('pages').append(b);
+}
+for(const [i,id] of ['both','left','right'].entries()){
+  el(id).onclick=()=>{focus=i-1;show();};
+}
+el('home').onclick=()=>{visits.length=0;current=data[0].entry;show();};
+el('back').onclick=()=>{if(visits.length){current=visits.pop();show();}};
+el('guide').onclick=()=>{pressed('guide',el('board').classList.toggle('guide'));};
+el('psd').onclick=()=>{engine=false;show();};
+el('unity').onclick=()=>{engine=true;show();};
+pressed('guide',false);show();
+</script>
+</html>

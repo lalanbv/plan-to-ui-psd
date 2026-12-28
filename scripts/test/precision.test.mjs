@@ -55,6 +55,11 @@ test('有後備字型仍以交付字型檢查缺字，絕不悄悄轉成圖片',
 test('以筆畫像素測量遮擋，半透明覆蓋與不透明的彈窗分開',t=>{
   const {dir,d,save}=job(t);
   d.views[0].layout.children.push({id:'mask',rect:[0,0,340,65],paint:'veil'});save();
+  const [veil]=audit(run(dir,'preview').dir).warnings;
+  assert.equal(veil.hidden,0);
+  assert.equal(veil.dimmed,veil.pixels);
+  assert.match(veil.issue,/半透明/);
+  d.paints.veil='#00000044';save();
   assert.deepEqual(audit(run(dir,'preview').dir).warnings,[]);
   d.paints.veil='#000000';save();
   const [issue]=audit(run(dir,'preview').dir).warnings;

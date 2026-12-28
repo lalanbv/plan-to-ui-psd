@@ -2,7 +2,23 @@
 
 將遊戲策劃案設計成可編輯的分層 Photoshop 文件，連同共用圖片、字型及匯入清單交付 Unity UGUI（使用者介面系統）。**每個核定畫面狀態只產生一份正式 PSD**。審稿、差異比對和試走使用 PNG 或 HTML。
 
-[最新 Release（正式發行）](https://github.com/lalanbv/plan-to-ui-psd/releases/latest) · [v0.8.0 技能包](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.8.0/plan-to-ui-psd-0.8.0.zip) · [六款範例 PSD 和離線展示](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.8.0/style-study-ugui-0.8.0.zip) · [版本紀錄](CHANGELOG.md)
+[最新 Release（正式發行）](https://github.com/lalanbv/plan-to-ui-psd/releases/latest) · [v0.9.0 技能包](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.9.0/plan-to-ui-psd-0.9.0.zip) · [六款範例 PSD 和離線展示](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.8.0/style-study-ugui-0.8.0.zip) · [版本紀錄](CHANGELOG.md)
+
+## 《燈潮紀》同一份遊戲策劃，兩套實際介面
+
+從港口出航，試一次「守燈」再免費重試「斷潮」，或到工坊看淬鍊後的材料不足狀態。每套有九份分層 PSD、道具圖集和 17 條可走的路徑。兩版均已在 Unity 2022 和 Unity 6 匯入、重啟與截圖。
+
+![左側 Claude Code 方案，右側 Codex 方案。上至下為港口、海圖和決勝輪的實際 Unity 畫面。](docs/tide-gallery.jpg)
+
+| 想做什麼 | 下載或閱讀 |
+|---|---|
+| 比較兩套九頁成品 | [雙稿對照包](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.9.0/tide-review-0.9.0.zip)，解壓開啟 `Compare.html`，可同步切頁、放大和切換 PSD 預覽與 Unity 截圖 |
+| 編輯、重建或匯入 | [A · Claude Code 版](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.9.0/tide-claude-0.9.0.zip) · [B · Codex 版](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.9.0/tide-codex-0.9.0.zip)，每份含 `work/`、`build/UGUI/`、`Demo.html` 和匯入器 |
+| 查明效果、介入與差異 | [完整策劃](docs/tide-brief.md) · [兩案比較與重建](docs/tide-study.md) · [逐頁驗收](docs/tide-results.json) · [設計指引](references/商業遊戲介面.md) |
+
+Claude Code 和 Codex 各自依原案設計。兩邊的生圖工單都由 Codex 使用同一內建工具執行，Codex 也介入 A 版修稿。Claude Code 的實際後端模型未能確認。以下案例評估交付方案，未進行模型盲測。範例使用固定存檔回演，正式玩法需另接程式。
+
+## 六個小型離線樣本
 
 ![六個原創樣本在 Unity 的渲染畫面](docs/unity-gallery.png)
 
@@ -19,18 +35,18 @@
 
 ### 1. 取得發行附件
 
-從 [Releases](https://github.com/lalanbv/plan-to-ui-psd/releases) 選擇 `plan-to-ui-psd-版本.zip` 和同名 `.sha256`。GitHub 自動提供的 Source code 是開發用儲存庫快照。使用發行附件能直接取得正確的技能目錄。可選的 `style-study-ugui-版本.zip` 是範例，無需安裝進技能目錄。
+從 [Releases](https://github.com/lalanbv/plan-to-ui-psd/releases) 選擇 `plan-to-ui-psd-版本.zip` 和同名 `.sha256`。GitHub 自動提供的 Source code 是開發用儲存庫快照。使用發行附件能直接取得正確的技能目錄。`tide-*.zip` 和前版的 `style-study-ugui-0.8.0.zip` 是可選範例，解壓到技能目錄之外。
 
 在下載目錄核對檔案。
 
 ```sh
 # macOS
-shasum -a 256 -c plan-to-ui-psd-0.8.0.sha256
+shasum -a 256 -c plan-to-ui-psd-0.9.0.sha256
 # Linux
-sha256sum -c plan-to-ui-psd-0.8.0.sha256
+sha256sum -c plan-to-ui-psd-0.9.0.sha256
 ```
 
-PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.8.0.zip -Algorithm SHA256` 與核對檔比對。解壓後確認只有一層 `plan-to-ui-psd/SKILL.md`。已安裝舊版時先移出舊目錄，保留自己的工作專案，再放入新版本。
+PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.9.0.zip -Algorithm SHA256` 與核對檔比對。解壓後確認只有一層 `plan-to-ui-psd/SKILL.md`。已安裝舊版時先移出舊目錄，保留自己的工作專案，再放入新版本。
 
 ### 2. 讓代理找到技能
 
@@ -44,7 +60,7 @@ PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.8.0.zip -Algorithm SHA256`
 
 ```sh
 mkdir -p .agents/skills
-unzip -n "$HOME/Downloads/plan-to-ui-psd-0.8.0.zip" -d .agents/skills
+unzip -n "$HOME/Downloads/plan-to-ui-psd-0.9.0.zip" -d .agents/skills
 cd .agents/skills/plan-to-ui-psd
 node scripts/ui.mjs setup
 ```
@@ -104,6 +120,7 @@ printf '%s\n' "$WORK/StyleStudy.html" "$BUILD/UGUI"
 | `init <新工作目錄> <原案> [附件…] [--full]` | 保留來源指紋與相對路徑。一般使用 design.json，舊圖層規格用 --full 生成 ui.json |
 | `status <工作目錄>` | 列出來源檔案變更，改版時先核對原文 |
 | `plan <工作目錄>` | 生成需求對照、線框與美術工單。先審視畫面，再補齊 art 下的圖片 |
+| `split <透明 PNG> <新目錄> <每行格數> <素材編號…>` | 按從左到右、從上到下的順序拆分等格道具，檢查是否跨格並輸出座標與指紋 |
 | `preview <工作目錄>` | 渲染美術預覽和命名表，列出字型、對比與鎖定檢查結果 |
 | `audit <預覽或建置目錄> [最短邊 安全邊 對比]` | 查可用按鈕重疊、遮字、視圖與事件。最後三項同時提供，使用設計像素與對比率 |
 | `build <美術預覽目錄> [--atlas]` | 檢查來源、素材、主題和工具指紋。正式建置按內容重用。只有需要額外 PNG 圖集時才加 --atlas |
@@ -111,6 +128,7 @@ printf '%s\n' "$WORK/StyleStudy.html" "$BUILD/UGUI"
 | `compare <預覽或建置目錄> --reference <參考資料夾> <新差異目錄> [容許值]` | 逐頁比對同尺寸的畫面編號.png，輸出透明差異圖和 comparison.json |
 | `compare <建置目錄> --unity <驗收目錄> <新差異目錄> [容許值]` | 比對同一批已匯入並重啟驗證的引擎截圖 |
 | `unity <建置目錄> <完整版本號> <新驗收目錄>` | 用內附外掛建立隔離工程，讀取預製體及重開紀錄 |
+| `pair <左建置> <右建置> <新檔.html> [左驗收 右驗收]` | 同一組畫面鍵並排顯示，允許不同按鍵位置。兩側驗收資料一起提供或一起略過 |
 | `showcase <建置目錄> <新檔.html> [驗收目錄]` | 輸出單一可離線展示檔，選填同批 Unity 驗收資料 |
 | `sample <新目錄>` | 建立六份範例的共用工作區和原案，不會寫入現有專案 |
 
@@ -183,6 +201,8 @@ npm --prefix scripts test
 python3 scripts/sm/check_single.py "$BUILD/UGUI"
 python3 tools/package.py
 ```
+
+v0.9.0 在 macOS Apple Silicon 上以 Node.js 26 驗證，隨包與指定原生工具模式各通過 47 項測試。另從發行壓縮包解壓，停用原生工具，以獨立快取重建兩案。18 份 PSD、18 張預覽、兩張圖集、座標表和命名表均與交付成品逐檔一致。正式匯入與差異見 [九頁雙稿報告](docs/tide-study.md)。
 
 v0.8.0 在 macOS Apple Silicon 上以 Node.js 26 驗證，兩種模式各 39 項測試通過。六個新樣本完成 Unity 2022 與 Unity 6 匯入、重啟和截圖。Codex 與 Claude Code 完成技能列舉，未對模型風格偏好打分。未在 Windows、Linux、手機和 Photoshop 桌面版實測。Photoshop 可能要求更新文字快取，開啟後請核對可用字型、行距與基線。大尺寸、多層作品的記憶體需求會隨像素量和圖層數增加。
 

@@ -7,7 +7,7 @@ import {json,read,init} from '../src/model.mjs';
 import {run,deliver} from '../src/cli.mjs';
 import {project} from '../src/design.mjs';
 import {audit} from '../src/audit.mjs';
-import {showcase} from '../src/showcase.mjs';
+import {showcase,pair} from '../src/showcase.mjs';
 import {dependency} from '../dependencies.mjs';
 
 /// <summary>只使用文字及基本幾何素材，令跨類型測試能在沒有案例、沒有引擎的環境執行。</summary>
@@ -157,4 +157,87 @@ test('即使禁用狀態也檢查安全邊，展示頁拒收錯版證據與未�
   json(file,result);assert.throws(()=>showcase(b.dir,target,base),/重啟/);
   result.reopened=true;
   json(file,result);assert.throws(()=>showcase(b.dir,target,base),/相同 PSD/);
+});
+
+test('長方形視框等比置中，水平漸變可橫跨按鈕，路徑前可留白',t=>{
+  const {d,dir,save}=scene(t,[120,80]);
+  d.paints.ribbon={box:[60,20],paths:[{d:' M0 0 H60 V20 H0 Z ',fill:['#FF0000','#0000FF'],axis:'x'}]};
+  d.views=[page('ribbon',{id:'action',paint:'ribbon',button:{enabled:false}})];
+  save();
+  const p=run(dir,'preview');
+  const {PNG}=dependency('pngjs');
+  const img=PNG.sync.read(readFileSync(join(p.dir,'views/ribbon.png')));
+  const pixel=(x,y)=>{return [...img.data.subarray((120*y+x)*4,(120*y+x+1)*4)];};
+  assert.equal(pixel(40,4)[3],0);
+  assert.ok(pixel(3,25)[0]>230&&pixel(112,25)[2]>230);
+  // 8 位元色階取整可差一級。沿整個寬度檢查方向、理論色值及垂直一致性。
+  for(let x=1;x<119;x++){
+    const upper=pixel(x,22),lower=pixel(x,57);
+    const blue=Math.round(255*(x+.5)/120);
+    for(const [channel,target] of [255-blue,0,blue,255].entries()){
+      assert.ok(Math.abs(upper[channel]-target)<=1);
+      assert.ok(Math.abs(lower[channel]-upper[channel])<=1);
+    }
+  }
+  assert.equal(deliver(p.dir).views,1);
+});
+
+test('拒絕錯誤視框、未知漸層方向、顏色與長度',t=>{
+  const {d,dir,save}=scene(t);
+  const path={d:'M0 0H16V16Z',fill:['#F1F1F1','#223344']};
+  d.views=[page('button',{id:'node',paint:'art'})];
+  for(const art of [{box:[16],paths:[path]},{box:[16,0],paths:[path]},
+    {box:16,paths:[{...path,axis:'z'}]},{box:16,paths:[{...path,fill:['#123456']}]},
+    {box:16,paths:[{...path,fill:['red','black']}]},{axis:'x',fill:'#121212'}]){
+    d.paints.art=art;save();
+    assert.throws(()=>run(dir,'plan'),/圖標|漸層/);
+  }
+});
+
+test('兩色簡寫套用到不同長度的量表，填充切圖各自保留尺寸',t=>{
+  const {d,dir,save}=scene(t,[400,100]);
+  d.paints.bright=['#FFE6BB','#AB7722'];
+  d.views=[page('gauges',{id:'base',children:[0,.4,1].map((value,i)=>({
+    id:'meter'+i,paint:'dark',span:20,meter:{value,fill:'bright'}
+  }))})];save();
+  const p=run(dir,'preview'),spec=read(join(p.dir,'spec.json'));
+  const bars=spec.views[0].layers.filter(x=>x.id.endsWith('_fill'));
+  assert.deepEqual(bars.map(x=>spec.assets.find(a=>a.id===x.asset).size[0]),[400,160,400]);
+  assert.equal(deliver(p.dir).views,1);
+});
+
+test('雙稿按畫面鍵同步，重排與不同按鈕可共存，資料字串保持原樣',t=>{
+  const {d,dir,base,save}=scene(t);
+  d.entry='harbor';d.title='甲</script> $&';
+  d.views=[page('harbor',{id:'start',paint:'paper',button:{to:'sea',effect:'出港'}}),
+    page('sea',{id:'stop',paint:'bg',button:{enabled:false}})];
+  save();
+  const a=deliver(run(dir,'preview').dir).dir;
+  d.views.reverse();d.title='乙';
+  d.views[0].layout.button={to:'harbor',effect:'回港'};save();
+  const b=deliver(run(dir,'preview').dir).dir,path=join(base,'pair.html');
+  const result=pair(a,b,path);
+  assert.equal(result.rendered,false);assert.equal(result.views,2);
+  assert.deepEqual(result.enabled,[1,2]);assert.deepEqual(result.disabled,[1,0]);
+  const html=readFileSync(path,'utf8');
+  const data=JSON.parse(html.match(/^const data=(.+);$/m)[1]);
+  assert.ok(!html.includes('甲</script>'));
+  assert.equal(data[0].title,'甲</script> $&');
+  assert.deepEqual(data.map(x=>x.pages[0].id),['harbor','sea']);
+  assert.throws(()=>pair(a,b,path),/EEXIST/);
+  assert.throws(()=>pair(a,b,join(b,'pair.html')),/之外/);
+  assert.throws(()=>pair(a,b,path,base),/兩份引擎/);
+});
+
+test('雙稿拒收改過尺寸、缺頁或入口不同的版本',t=>{
+  const {d,dir,base,save}=scene(t);
+  const build=()=>{save();return deliver(run(dir,'preview').dir).dir;};
+  d.views=[page('home',{id:'start',paint:'paper',button:{to:'sea',effect:'出港'}}),
+    page('sea',{id:'stop',paint:'bg',button:{to:'home',effect:'回港'}})];
+  d.entry='home';
+  const a=build(),path=join(base,'pair.html');
+  d.entry='sea';assert.throws(()=>pair(a,build(),path),/入口/);
+  d.entry='home';d.views[1].size=[400,240];assert.throws(()=>pair(a,build(),path),/尺寸/);
+  d.views.pop();d.views[0].layout.button={enabled:false};
+  assert.throws(()=>pair(a,build(),path),/畫面數/);
 });

@@ -41,16 +41,23 @@ function visibility(doc,layers,scores){
     const layer=layers[i],a=layer.imageData;
     if(layer.opacity===0){continue;}
     const score=index.get(layer.name);
-    let hidden=0;
+    // 近乎全遮與半透明遮字分列。忽略微弱反光，但保留被整片壓暗的標題。
+    let hidden=0,dimmed=0;
     for(let y=0;y<a.height;y++){
       let dest=(layer.top+y)*doc.width+layer.left;
       for(let x=0,p=(y*a.width)*4+3;x<a.width;x++,p+=4,dest++){
         const alpha=a.data[p];
         if(!alpha){continue;}
-        if(score&&alpha>=200&&transmittance[dest]<26){hidden++;}
+        if(score&&alpha>=200){
+          if(transmittance[dest]<26){hidden++;}
+          else if(transmittance[dest]<128){dimmed++;}
+        }
         transmittance[dest]=Math.round(transmittance[dest]*(255-alpha)/255);
       }
     }
-    if(score){score.hidden=hidden;}
+    if(score){
+      score.hidden=hidden;
+      if(dimmed){score.dimmed=dimmed;}
+    }
   }
 }

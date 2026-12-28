@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {setup} from './dependencies.mjs';
 
 const usage=`node scripts/ui.mjs setup [--offline]
+node scripts/ui.mjs split <透明 PNG> <新輸出目錄> <每行格數> <素材編號…>
 node scripts/ui.mjs sample <新的範例目錄>
 node scripts/ui.mjs init <新工作目錄> <策劃案> [參考檔…] [--full]
 node scripts/ui.mjs status|plan|preview <工作目錄>
@@ -12,6 +13,7 @@ node scripts/ui.mjs build <美術預覽目錄> [--atlas]
 node scripts/ui.mjs verify <輸出目錄>
 node scripts/ui.mjs audit <預覽或建置目錄> [最小點按像素 安全邊像素 文字對比門檻]
 node scripts/ui.mjs compare <預覽或建置目錄> --reference|--unity <參考 PNG 或驗收目錄> <新比較目錄> [容許色差]
+node scripts/ui.mjs pair <左建置目錄> <右建置目錄> <新檔.html> [左驗收目錄 右驗收目錄]
 node scripts/ui.mjs showcase <建置目錄> <新 HTML 檔> [Unity 驗收目錄]
 node scripts/ui.mjs unity <建置目錄> <Unity 版本> <新驗收目錄>`;
 
@@ -34,6 +36,11 @@ async function main([command,path,...args]){
   const dir=resolve(path);
   const {read,init,requireThat:ok,status}=await import('./src/model.mjs');
   const {verify,run,deliver}=await import('./src/cli.mjs');
+  if(command==='split'){
+    ok(args.length>=3,usage);
+    const {splitSheet}=await import('./src/sheet.mjs');
+    return splitSheet(dir,resolve(args[0]),Number(args[1]),args.slice(2));
+  }
   if(command==='sample'){
     ok(args.length===0,usage);
     const {sample}=await import('./src/sample.mjs');
@@ -62,6 +69,11 @@ async function main([command,path,...args]){
     const {audit}=await import('./src/audit.mjs');
     const [minTarget,safe,contrast]=args.map(Number);
     return audit(dir,{minTarget,safe,contrast});
+  }
+  if(command==='pair'){
+    ok(args.length===2||args.length===4,usage);
+    const {pair}=await import('./src/showcase.mjs');
+    return pair(dir,...args);
   }
   if(command==='showcase'){
     ok(args.length===1||args.length===2,usage);

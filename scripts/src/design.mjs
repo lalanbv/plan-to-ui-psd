@@ -104,34 +104,51 @@ function arrange(node,box){
   });
 }
 
+/// <summary>填色可以沿圖層的水平或垂直軸漸變，座標先留在來源視框，避免縮放後偏移。</summary>
+function pigment(ctx,fill,axis,w,h){
+  if(typeof fill==='string'){return fill;}
+  const ramp=ctx.createLinearGradient(0,0,axis==='x'?w:0,axis==='x'?0:h);
+  ramp.addColorStop(0,fill[0]);
+  ramp.addColorStop(1,fill[1]);
+  return ramp;
+}
+
 /// <summary>依專案指定的色彩與形狀畫出獨立的介面底圖，不合併標題、資料或按鈕文字。</summary>
 function surface(name,raw,width,height,stage){
-  const style=typeof raw==='string'?{fill:raw}:raw;
+  const style=typeof raw==='string'||Array.isArray(raw)?{fill:raw}:raw;
   if(style?.paths!==undefined){
     fields(style,'paths box',name);
-    ok(Array.isArray(style.paths)&&style.paths.length>0&&positive(style.box)&&style.box<=16384,name+' 圖標視框或路徑錯誤');
+    const bounds=Array.isArray(style.box)?style.box:[style.box,style.box];
+    ok(Array.isArray(style.paths)&&style.paths.length>0&&bounds.length===2&&bounds.every(n=>positive(n)&&n<=16384),name+' 圖標視框或路徑錯誤');
+    const [bw,bh]=bounds;
     const id='shape_'+sha(JSON.stringify({style,width,height})).slice(0,20);
     const asset={id,size:[width,height],pack:null,alpha:'any',prompt:name};
     const canvas=stage==='plan'?null:createCanvas(width,height);
-    const ctx=canvas?.getContext('2d'),scale=Math.min(width,height)/style.box;
+    const ctx=canvas?.getContext('2d'),scale=Math.min(width/bw,height/bh);
     if(ctx){
-      ctx.translate((width-scale*style.box)/2,(height-scale*style.box)/2);
+      ctx.translate((width-scale*bw)/2,(height-scale*bh)/2);
       ctx.scale(scale,scale);ctx.lineCap='round';ctx.lineJoin='round';
     }
     for(const path of style.paths){
-      fields(path,'d fill stroke line',name);
-      ok(typeof path.d==='string'&&path.d.length<32000&&/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9, .+eE\s-]+$/.test(path.d)&&
-        Boolean(path.stroke||path.fill)&&[path.stroke,path.fill].every(x=>x===undefined||/^#[a-fA-F0-9]{6}([a-fA-F0-9]{2})?$/.test(x))&&
-        (path.line===undefined||typeof path.line==='number'&&path.line>0&&path.line<=style.box),name+' 圖標資料不合法');
-      const shape=new Path2D(path.d);
-      if(ctx&&path.fill){ctx.fillStyle=path.fill;ctx.fill(shape);}
+      fields(path,'d fill stroke line axis',name);
+      const stops=Array.isArray(path.fill)?path.fill:[path.fill];
+      const validColor=x=>typeof x==='string'&&/^#[a-fA-F0-9]{6}([a-fA-F0-9]{2})?$/.test(x);
+      ok((!Array.isArray(path.fill)||stops.length===2)&&(path.axis===undefined||
+        (stops.length===2&&['x','y'].includes(path.axis))),name+' 路徑漸層需兩色及 x 或 y 軸');
+      ok(typeof path.d==='string'&&path.d.length<32000&&/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9, .+eE\s-]+$/.test(path.d.trim())&&
+        Boolean(path.stroke||path.fill)&&(path.stroke===undefined||validColor(path.stroke))&&
+        (path.fill===undefined||stops.every(validColor))&&
+        (path.line===undefined||typeof path.line==='number'&&path.line>0&&path.line<=Math.max(bw,bh)),name+' 圖標資料不合法');
+      const shape=new Path2D(path.d.trim());
+      if(ctx&&path.fill){ctx.fillStyle=pigment(ctx,path.fill,path.axis,bw,bh);ctx.fill(shape);}
       if(ctx&&path.stroke){ctx.strokeStyle=path.stroke;ctx.lineWidth=path.line??1;ctx.stroke(shape);}
     }
     return {asset,buffer:canvas?.toBuffer('image/png')};
   }
-  fields(style,'fill radius stroke line slice',name);
+  fields(style,'fill radius stroke line slice axis',name);
   const {fill,radius=0,stroke,line=1,slice=0}=style;
   const colors=Array.isArray(fill)?fill:[fill];
+  ok(style.axis===undefined||(colors.length===2&&['x','y'].includes(style.axis)),name+' 漸層需兩色及 x 或 y 軸');
   ok(stroke===undefined||typeof stroke==='string',name+' 描邊顏色錯誤');
   ok((colors.length===1||colors.length===2)&&colors.concat(stroke??[]).every(c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(c)),name+' 顏色需為十六進位 RGB 或 RGBA');
   ok(natural(radius)&&natural(slice)&&positive(line)&&line<=16384&&radius<=8192&&slice<=8191,name+' 圓角、描邊或九宮格設定錯誤');
@@ -143,11 +160,7 @@ function surface(name,raw,width,height,stage){
   if(slice){asset.border=Array(4).fill(slice);}
   if(stage==='plan'){return {asset};}
   const canvas=createCanvas(w,h),ctx=canvas.getContext('2d');
-  if(colors.length===1){ctx.fillStyle=colors[0];}
-  else{
-    const ramp=ctx.createLinearGradient(0,0,0,h);
-    ramp.addColorStop(0,colors[0]);ramp.addColorStop(1,colors[1]);ctx.fillStyle=ramp;
-  }
+  ctx.fillStyle=pigment(ctx,colors.length===1?colors[0]:colors,style.axis,w,h);
   const inset=stroke?line/2:0;
   ctx.beginPath();ctx.roundRect(inset,inset,w-inset*2,h-inset*2,radius);ctx.fill();
   if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();}
@@ -265,7 +278,7 @@ export function project(dir,stage){
       /// <summary>同一樣式和像素尺寸只註冊一份，九宮格原件不隨使用尺寸變動。</summary>
       function draw(name,box){
         ok(typeof name==='string'&&Object.hasOwn(paints,name),group+' 未知底圖樣式 '+name);
-        const key=typeof paints[name]==='object'&&paints[name]?.slice?name:JSON.stringify([name,box[2],box[3]]);
+        const key=Number.isSafeInteger(paints[name]?.slice)&&paints[name].slice>0?name:JSON.stringify([name,box[2],box[3]]);
         if(surfaces.has(key)){return surfaces.get(key);}
         const {asset,buffer}=surface(name,paints[name],box[2],box[3],stage);
         surfaces.set(key,asset.id);

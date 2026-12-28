@@ -1,0 +1,380 @@
+{
+  "version": "0.9.0",
+  "briefSha256": "81800ed24bf297813c00b546ea857baf86238ac8cb6dcfa6d7db013ac3731453",
+  "tolerance": 16,
+  "canvas": [
+    1600,
+    900
+  ],
+  "tests": {
+    "portable": 47,
+    "native": 47,
+    "wkwebview": {
+      "images": 36,
+      "actions": 68,
+      "disabled": 4
+    }
+  },
+  "editions": [
+    {
+      "project": "TideInk",
+      "psds": 9,
+      "groups": 598,
+      "layers": 621,
+      "texts": 146,
+      "host": "Claude Code",
+      "digest": "ccdc47a8c8c5ff867424c31fd408949ea0f431a96fd14c442f85d9732f6b51d2",
+      "minContrast": 6.24,
+      "atlas": {
+        "file": "atlas/treasure-1",
+        "width": 2048,
+        "height": 512,
+        "frames": 4,
+        "contentPixels": 1032256,
+        "paddingPixels": 16320,
+        "unusedPixels": 0,
+        "usage": 0.98443603515625,
+        "rgba8Bytes": 4194304
+      },
+      "stress": {
+        "currencies": 3,
+        "meters": 5,
+        "actions": {
+          "home": 3,
+          "crew": 2,
+          "forge": 2,
+          "forged": 1,
+          "chart": 2,
+          "confirm": 2,
+          "battle": 2,
+          "victory": 1,
+          "defeat": 2
+        },
+        "measurements": 146,
+        "contrast": 6.24
+      },
+      "engines": {
+        "Unity6": {
+          "reopened": true,
+          "uniqueImages": 81,
+          "hitTests": 17,
+          "transitions": 17,
+          "disabled": 1,
+          "warnings": 0,
+          "errors": 0
+        },
+        "Unity2022": {
+          "reopened": true,
+          "uniqueImages": 81,
+          "hitTests": 17,
+          "transitions": 17,
+          "disabled": 1,
+          "warnings": 0,
+          "errors": 0
+        }
+      },
+      "views": [
+        {
+          "view": "home",
+          "psd": "f36111186b4efe3b7196462110468c9c6a19fc02d9b3303276f8f7d9cc92691d",
+          "preview": "19b2c1edddc764ba6846f9754b4607b1dc52b773b70bf1c436c5a422ac948df8",
+          "unity6": "0c75a23e27bdbad62507b8cf654783840ae463457a4696405867e44d6738d471",
+          "unity2022": "0c75a23e27bdbad62507b8cf654783840ae463457a4696405867e44d6738d471",
+          "actions": 3,
+          "names": 82,
+          "texts": 18,
+          "minSize": 19,
+          "changed": 36397,
+          "outsideTextBoxes": 15
+        },
+        {
+          "view": "crew",
+          "psd": "106278994a7a030414c8bf568b9a357664cb75bb6d9bd19c91e8ee7aa1237aa3",
+          "preview": "066c5a5e0ef5dc5f603aebc6a8338e2bb7f85b6dc45c0e40d98fbe2a7f665eed",
+          "unity6": "ebaac94db2f9684aa99e98d2d4a72559de9b91755199e03c5ab8682ff6dbf796",
+          "unity2022": "ebaac94db2f9684aa99e98d2d4a72559de9b91755199e03c5ab8682ff6dbf796",
+          "actions": 2,
+          "names": 76,
+          "texts": 21,
+          "minSize": 20,
+          "changed": 35942,
+          "outsideTextBoxes": 0
+        },
+        {
+          "view": "forge",
+          "psd": "74954a7c86551bee80a8ec5982308e918f51fb485faaf0140a11e45032611906",
+          "preview": "3bcfe6a101ee3b5324995b07df63a9c3834fe60a25490fec5bc9d498b1f9029c",
+          "unity6": "967ba4a7584a1b470666de1839276e5a52dc6d2d9417bf1addbf1703dfc610ef",
+          "unity2022": "967ba4a7584a1b470666de1839276e5a52dc6d2d9417bf1addbf1703dfc610ef",
+          "actions": 2,
+          "names": 144,
+          "texts": 23,
+          "minSize": 20,
+          "changed": 24603,
+          "outsideTextBoxes": 4
+        },
+        {
+          "view": "forged",
+          "psd": "408c5f4960424dff599b369075b8e74b00b279d19fba57046669b78b79c7f2aa",
+          "preview": "afd104ee56717e0a5381d702ed241f2d2aecd61767d1473f222bd9754eb8a914",
+          "unity6": "158064fa3277ed1b74d0668761c29ffd1eade29e3b0f4ba5326e503e19c11d87",
+          "unity2022": "158064fa3277ed1b74d0668761c29ffd1eade29e3b0f4ba5326e503e19c11d87",
+          "actions": 1,
+          "names": 138,
+          "texts": 20,
+          "minSize": 20,
+          "changed": 25492,
+          "outsideTextBoxes": 4
+        },
+        {
+          "view": "chart",
+          "psd": "f574d9046fe99db300404fd47fe4a6ef4b1d16e26ac5247d8a1031fc9a5870ed",
+          "preview": "6af65736ec5be078cbb890bd032cbe0b8ec6c7be8bcfedceadf6314a48cb483e",
+          "unity6": "07782c6f9e70dad8d8366b482ef6bc3b08996ddf07cf391ae0875feb5281c297",
+          "unity2022": "07782c6f9e70dad8d8366b482ef6bc3b08996ddf07cf391ae0875feb5281c297",
+          "actions": 2,
+          "names": 248,
+          "texts": 20,
+          "minSize": 19,
+          "changed": 32222,
+          "outsideTextBoxes": 1
+        },
+        {
+          "view": "confirm",
+          "psd": "c6dfc17fc0c1d59b7e884806efba99d98ecda9ef9c1bcac7ab6bdbcc12b95544",
+          "preview": "724fb04ad1f91d191e07e3e6c5e4fe787ef44edc1dd075e3eaceca8be6b71347",
+          "unity6": "97fcab724ad084d28b8df444a8f55319c3f796b43017bfe5e5da9d5dd1178117",
+          "unity2022": "97fcab724ad084d28b8df444a8f55319c3f796b43017bfe5e5da9d5dd1178117",
+          "actions": 2,
+          "names": 210,
+          "texts": 5,
+          "minSize": 24,
+          "changed": 15654,
+          "outsideTextBoxes": 0
+        },
+        {
+          "view": "battle",
+          "psd": "aa414170f11b44ecd982d1eb1dcbf642a184ad5f798b532b47de4e1fc64cd1e6",
+          "preview": "a27992f6a3b65dab8d1917f17915152c2b3adcba77d6c7a3bb1042b104b72168",
+          "unity6": "abbe1944c71d584df527387457c5fbed6110a54545579e85b091523f3edabc10",
+          "unity2022": "abbe1944c71d584df527387457c5fbed6110a54545579e85b091523f3edabc10",
+          "actions": 2,
+          "names": 146,
+          "texts": 15,
+          "minSize": 20,
+          "changed": 32541,
+          "outsideTextBoxes": 28
+        },
+        {
+          "view": "victory",
+          "psd": "f9112e5e0217d87a0a7db6a4582ff7c1ab2342a4a36b1baa83edcea4a4f4dc79",
+          "preview": "5b315408f31de509227bb7c03e2336d993a9c62b22e09afb5c6f9d22353a00db",
+          "unity6": "174b3824d71e5c09e446273340957d257342a5885634e0ed2ece2d0a690b3630",
+          "unity2022": "174b3824d71e5c09e446273340957d257342a5885634e0ed2ece2d0a690b3630",
+          "actions": 1,
+          "names": 58,
+          "texts": 13,
+          "minSize": 20,
+          "changed": 26387,
+          "outsideTextBoxes": 14
+        },
+        {
+          "view": "defeat",
+          "psd": "c6002ee87b8362ba1f83d4a26bcccbc0e2aba27eb1c10eb8edd57212800a064d",
+          "preview": "b9bb5bbd73b05073b1181e49b3355ebe147f18fe672ee82c5133e3246b666065",
+          "unity6": "07a62fe287030949e6805128e5b8b4bc3e97da9a46fdf9e730152491bd0aeedd",
+          "unity2022": "07a62fe287030949e6805128e5b8b4bc3e97da9a46fdf9e730152491bd0aeedd",
+          "actions": 2,
+          "names": 117,
+          "texts": 11,
+          "minSize": 20,
+          "changed": 25842,
+          "outsideTextBoxes": 0
+        }
+      ],
+      "names": 1219,
+      "changed": 255080,
+      "outsideTextBoxes": 66
+    },
+    {
+      "project": "TideGold",
+      "psds": 9,
+      "groups": 362,
+      "layers": 389,
+      "texts": 190,
+      "host": "Codex",
+      "digest": "edde1b09f25462a5b72c4fe3e418a840f7309b3bcd5861d3a0bec3a881057da1",
+      "minContrast": 3.6,
+      "atlas": {
+        "file": "atlas/relics-1",
+        "width": 2048,
+        "height": 512,
+        "frames": 4,
+        "contentPixels": 746496,
+        "paddingPixels": 13888,
+        "unusedPixels": 288192,
+        "usage": 0.7119140625,
+        "rgba8Bytes": 4194304
+      },
+      "stress": {
+        "currencies": 4,
+        "meters": 4,
+        "actions": {
+          "home": 3,
+          "crew": 2,
+          "forge": 2,
+          "forged": 1,
+          "chart": 2,
+          "confirm": 2,
+          "battle": 2,
+          "victory": 1,
+          "defeat": 2
+        },
+        "measurements": 190,
+        "contrast": 3.6
+      },
+      "engines": {
+        "Unity6": {
+          "reopened": true,
+          "uniqueImages": 98,
+          "hitTests": 17,
+          "transitions": 17,
+          "disabled": 1,
+          "warnings": 0,
+          "errors": 0
+        },
+        "Unity2022": {
+          "reopened": true,
+          "uniqueImages": 98,
+          "hitTests": 17,
+          "transitions": 17,
+          "disabled": 1,
+          "warnings": 0,
+          "errors": 0
+        }
+      },
+      "views": [
+        {
+          "view": "home",
+          "psd": "77abf479334a931ac781bc2f93c8735784fd877ba065782b8c3034fe05bfe0de",
+          "preview": "4d403877656337e19fbc2374e2eabfe740a7c858d900d1097b0604483dd5ce0f",
+          "unity6": "dcc3595766826b20e080a570d18db38322a037e734566d1219ae222e209ba817",
+          "unity2022": "dcc3595766826b20e080a570d18db38322a037e734566d1219ae222e209ba817",
+          "actions": 3,
+          "names": 93,
+          "texts": 20,
+          "minSize": 18,
+          "changed": 44053,
+          "outsideTextBoxes": 5
+        },
+        {
+          "view": "crew",
+          "psd": "d5b61daeb0ca2a7e367fefcfd16715fdb517f18591c024ec416171c653053e8f",
+          "preview": "76bd5f7851d03a891df6c2e496e5cd77222bb04f1c81a80b3792b08ec4fca857",
+          "unity6": "0376552548c6cd11f00e3acaf18f9ac1689298608d4c49105fa31db302d685c2",
+          "unity2022": "0376552548c6cd11f00e3acaf18f9ac1689298608d4c49105fa31db302d685c2",
+          "actions": 2,
+          "names": 100,
+          "texts": 32,
+          "minSize": 20,
+          "changed": 41511,
+          "outsideTextBoxes": 9
+        },
+        {
+          "view": "forge",
+          "psd": "d0180422b0a683a45bce264ebccd2a96efc0f4620b96075c86e734ef5e7202fa",
+          "preview": "06a6da373eed926a673424c73a51c741e1f024aeef5cc7563d8ebb828e015658",
+          "unity6": "46c14e562b8ee49ec662af052ade629b76096d01e10d16000601c64ea5b0740a",
+          "unity2022": "46c14e562b8ee49ec662af052ade629b76096d01e10d16000601c64ea5b0740a",
+          "actions": 2,
+          "names": 102,
+          "texts": 30,
+          "minSize": 18,
+          "changed": 33446,
+          "outsideTextBoxes": 8
+        },
+        {
+          "view": "forged",
+          "psd": "290f22bb5dde89f1e413e294e4c121d2d1af884dc7aed5a0b9b51bffad1a3a1c",
+          "preview": "39bca2fc78df690130bd53cbcda8b5ee987be83b627cc0e937803b81ae3bdabd",
+          "unity6": "6641af784768c7699ceb69043440071cd23549352ce88555f8905fd26ccf1527",
+          "unity2022": "6641af784768c7699ceb69043440071cd23549352ce88555f8905fd26ccf1527",
+          "actions": 1,
+          "names": 104,
+          "texts": 31,
+          "minSize": 18,
+          "changed": 37923,
+          "outsideTextBoxes": 7
+        },
+        {
+          "view": "chart",
+          "psd": "0ff1ff19502e96fcb76d1f3f699e4733cad79a43f8df3c87e5b273b2e65e2a13",
+          "preview": "a0d5e83bc1ec9a343e1aadf7f0126e27e34e17db49dac4bf379bb1f53c1cf14b",
+          "unity6": "a741a656bab02427cc56bcbdde58448a7f3c3fb9b090e5fe3433877c891f8a82",
+          "unity2022": "a741a656bab02427cc56bcbdde58448a7f3c3fb9b090e5fe3433877c891f8a82",
+          "actions": 2,
+          "names": 115,
+          "texts": 26,
+          "minSize": 18,
+          "changed": 37298,
+          "outsideTextBoxes": 0
+        },
+        {
+          "view": "confirm",
+          "psd": "17dc9ab797b25a7653616b2d9ab49f2dad1cdc6b4229967355473da9798a20fb",
+          "preview": "9fe6ab746bedcc5ef07be4d0d97b3077e5e2f025877cac499fbb69f6eeff2630",
+          "unity6": "5c07a3585f402843fccbcf8cdb4e706d20aa7678a6b91bbd076a4cb6c03825f5",
+          "unity2022": "5c07a3585f402843fccbcf8cdb4e706d20aa7678a6b91bbd076a4cb6c03825f5",
+          "actions": 2,
+          "names": 54,
+          "texts": 6,
+          "minSize": 24,
+          "changed": 16950,
+          "outsideTextBoxes": 0
+        },
+        {
+          "view": "battle",
+          "psd": "f6ec10d7dfe1490a3db5a0d6d2c8e128945327d5b69797657f91995c0b7fe751",
+          "preview": "2ada97d212ac0fcb15a8b22416c842f113620b72618b06c7001ed65030740988",
+          "unity6": "05966b5553206147887de351ede9883ac586162314c04eedc91c5efdac4d40aa",
+          "unity2022": "05966b5553206147887de351ede9883ac586162314c04eedc91c5efdac4d40aa",
+          "actions": 2,
+          "names": 72,
+          "texts": 17,
+          "minSize": 20,
+          "changed": 31741,
+          "outsideTextBoxes": 10
+        },
+        {
+          "view": "victory",
+          "psd": "8acb5db8a4827f2bd87f099ad69617a4d1f3f935bd2ad59833296e28ed01a769",
+          "preview": "ffdab000dc0255597d2f2954a2556b1cc3503ccfb1371224d664fc462b2b6494",
+          "unity6": "16719b9e0abda3953c6b6f7c22a682957f546ebfd60bcc3c34b76c4620ab6ffc",
+          "unity2022": "16719b9e0abda3953c6b6f7c22a682957f546ebfd60bcc3c34b76c4620ab6ffc",
+          "actions": 1,
+          "names": 64,
+          "texts": 16,
+          "minSize": 20,
+          "changed": 32419,
+          "outsideTextBoxes": 5
+        },
+        {
+          "view": "defeat",
+          "psd": "a61cc245a5ff71ecf604ba5db977eb176615b0a7379267ed8314f5ad200b5e07",
+          "preview": "0fc1e5dcc35ae5fcbba2340115866f1d03e8692cdc89df1e17f5566cb4c335d7",
+          "unity6": "42d3896403e9504ccc1c258b30a6c16906afa22d93431f198a8ab3dd8754a077",
+          "unity2022": "42d3896403e9504ccc1c258b30a6c16906afa22d93431f198a8ab3dd8754a077",
+          "actions": 2,
+          "names": 47,
+          "texts": 12,
+          "minSize": 20,
+          "changed": 45712,
+          "outsideTextBoxes": 0
+        }
+      ],
+      "names": 751,
+      "changed": 321053,
+      "outsideTextBoxes": 44
+    }
+  ]
+}

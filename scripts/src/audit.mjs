@@ -3,6 +3,20 @@ import {join} from 'node:path';
 import {read,requireThat as ok} from './model.mjs';
 import {verify} from './cli.mjs';
 
+/// <summary>按排入的矩形計算圖集使用率，單獨列出間隔及未壓縮 RGBA8 面積，避免誤作裝置實際用量。</summary>
+export function atlasUsage({pages,padding}){
+  return pages.map(({file,width,height,frames})=>{
+    let content=0,occupied=0;
+    for(const {rect:[,,w,h]} of frames){
+      content+=w*h;
+      occupied+=(w+padding*2)*(h+padding*2);
+    }
+    const pixels=width*height;
+    return {file,width,height,frames:frames.length,contentPixels:content,paddingPixels:occupied-content,
+      unusedPixels:pixels-occupied,usage:content/pixels,rgba8Bytes:4*pixels};
+  });
+}
+
 /// <summary>用已登記的畫面像素檢查點擊熱區及內容留白。只標出需要複核之處，不替使用者決定設計規格。</summary>
 export function audit(folder,{minTarget=0,safe=0,contrast=0}={}){
   const {stage}=verify(folder);
@@ -52,6 +66,8 @@ export function audit(folder,{minTarget=0,safe=0,contrast=0}={}){
   }
   for(const s of scores){
     if(s.hidden>0){warnings.push({...s,issue:'文字筆畫遭後方繪製的圖層遮擋'});}
+    // 與完全遮擋分開統計，讓設計者判斷是否屬於刻意淡出的底頁。
+    if(s.dimmed>0&&s.dimmed>=s.pixels*0.05){warnings.push({...s,issue:'文字上方有半透明遮罩'});}
   }
   if(contrast>0){
     if(!existsSync(path)){warnings.push({issue:'無文字對比資料'});}
@@ -59,6 +75,8 @@ export function audit(folder,{minTarget=0,safe=0,contrast=0}={}){
       if(!s.pixels||s.p05<contrast){warnings.push({...s,issue:s.pixels?'文字對比偏低':'字形筆畫不足以取樣'});}
     }
   }
-  return {stage,thresholds:{minTarget,safe,contrast},views,external,measured:scores.length,
+  const atlas=join(folder,'atlas.json');
+  const atlases=existsSync(atlas)?atlasUsage(read(atlas)):[];
+  return {stage,atlases,thresholds:{minTarget,safe,contrast},views,external,measured:scores.length,
     minContrast:scores.length?Math.min(...scores.map(s=>s.p05)):null,warnings};
 }
