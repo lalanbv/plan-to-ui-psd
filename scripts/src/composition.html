@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>構圖審稿</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0 clamp(14px,3vw,60px) 30px;background:#16191b;color:#f7f4ea;font:15px/1.65 system-ui,sans-serif}
+header,nav,.tools,.modes,footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header,footer{justify-content:space-between}
+header{padding:19px 0 15px;border-bottom:1px solid #434748}
+h1{font-size:21px;margin:0;letter-spacing:.04em}
+button,select{font:inherit;color:inherit;background:#252a2d;border:1px solid #484e50;padding:7px 15px;cursor:pointer;border-radius:3px}
+button[aria-pressed=true]{background:#f7d892;border-color:#f7d892;color:#1a1914}
+button:hover,select:hover{border-color:#fff}
+:focus-visible{outline:3px solid #5dd6ff;outline-offset:2px}
+nav{justify-content:space-between;padding:14px 0 2px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(510px,100%),1fr));gap:18px;align-items:start}
+figure{margin:0;min-width:0}
+figcaption{padding:12px 0 9px;color:#dbdbc9;font-size:14px}
+.frame{position:relative;isolation:isolate;background:#0c1013;container-type:inline-size;overflow:hidden}
+img{width:100%;display:block}
+.gray img{filter:grayscale(1)}
+.frame button{position:absolute;background:none;padding:0;border:0;border-radius:0}
+.frame button:disabled{cursor:default}
+.frame button:focus-visible,.frame button:enabled:hover,.areas button,.text button{outline:2px solid #64e6db;outline-offset:-2px;background:#00ddd515}
+.areas button:disabled,.text button:disabled{outline:2px dashed #fca17a;outline-offset:-2px;background:#b959331a}
+.words{position:absolute;display:flex;white-space:pre;align-items:center;color:#f5ecd4;line-height:1.2;pointer-events:none}
+.track{position:absolute;background:#364758}
+.track i{display:block;height:100%;background:#90c7ed}
+.focus-box{position:absolute;pointer-events:none;border:2px dashed #8af9ff;background:#26ccfa20;box-shadow:inset 0 0 0 1px #062f38}
+.focus-box.hit{border-color:#ffb679;background:#ff893326}
+.focus-box span{position:absolute;top:0;left:0;color:#071a24;background:#8af9ff;font:bold 13px/1.6 system-ui;padding:0 5px}
+.focus-box.hit span{background:#ffb679}
+.focus-note{font-size:14px;margin-top:6px;color:#8af9ff;overflow-wrap:anywhere}
+.focus-note.hit{color:#ffbd8b}
+footer{margin-top:18px;padding:14px 0;border-top:1px solid #414749;color:#c8cdd0;font-size:14px}
+p{margin:0}output{color:#ffd989}
+[hidden]{display:none!important}
+@media(max-width:700px){button,select{padding:6px 10px;font-size:14px}header{padding:12px 0}.tools,.modes,nav{gap:6px}main{gap:4px}}
+</style>
+<header><h1></h1><div class="tools">
+<button id="prev" aria-label="上一頁">←</button><select id="view" aria-label="畫面"></select><button id="next" aria-label="下一頁">→</button>
+</div></header>
+<nav>
+<div class="modes" id="editions"><button data-edition="both">並排</button><button data-edition="previous">原稿</button><button data-edition="current">改稿</button></div>
+<div class="modes"><button data-mode="art">原色</button><button data-mode="gray">灰階</button><button data-mode="text">文字與操作</button><button id="areas" aria-pressed="false">顯示熱區</button><button id="focus" aria-pressed="false" hidden>視野檢查</button></div>
+</nav>
+<main></main>
+<footer><p id="hint"></p><output aria-live="polite"></output></footer>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+'use strict'
+/** <summary>所有文字以純文字加入。只有內建的檢視模式能決定頁面樣式。</summary> */
+function get(selector){return document.querySelector(selector)}
+const {current,previous}=JSON.parse(get('#data').textContent)
+get('#data').remove()
+const picker=get('#view')
+let mode='art', edition=previous?'both':'current', hotspots=false
+let focusVisible=false
+get('#focus').hidden=!current.views.some(v=>{return v.regions?.length})
+document.title=current.title+' · 構圖審稿'
+get('h1').textContent=document.title
+get('#editions').hidden=!previous
+for(const [i,v] of current.views.entries()){
+  const opt=document.createElement('option')
+  opt.value=v.id
+  opt.textContent=String(i+1).padStart(2,'0')+'　'+[v.screen,v.state].filter(Boolean).join(' · ')
+  picker.append(opt)
+}
+/** <summary>以設計座標換算相對熱區，橫豎畫面各自對齊。</summary> */
+function place(parent,tag,rect,size){
+  const node=document.createElement(tag)
+  for(const [i,k] of ['left','top','width','height'].entries()){node.style[k]=(100*rect[i]/size[i%2])+'%'}
+  parent.append(node)
+  return node
+}
+/** <summary>文字位置依原框估排。量表依實值繪製，零量不顯示填充。</summary> */
+function structure(frame,v){
+  for(const c of v.items){
+    if(c.kind==='slider'){
+      const track=place(frame,'div',c.rect,v.size)
+      track.className='track'
+      const fill=document.createElement('i')
+      fill.style.width=100*c.value+'%'
+      track.append(fill)
+    }
+  }
+  for(const l of v.labels){
+    const t=place(frame,'div',l.rect,v.size)
+    t.className='words'
+    t.style.fontSize=100*l.size/v.size[0]+'cqw'
+    if(l.leading){t.style.lineHeight=l.leading/l.size}
+    t.style.justifyContent=({left:'flex-start',center:'center',right:'flex-end'})[l.align]||'flex-start'
+    t.style.textAlign=l.align
+    t.textContent=l.text
+  }
+}
+/** <summary>模擬單次導覽，外部事件只顯示說明，不執行任何外部操作。</summary> */
+function follow(c){
+  if(!c.enabled){return}
+  if(current.views.some(v=>{return v.id===c.to})){
+    picker.value=c.to
+    render()
+  }else{
+    get('output').textContent='外部操作未執行　'+(c.effect||c.to)
+  }
+}
+/** <summary>各稿的熱區附在各自畫面上。切換審稿模式時維持畫面編號。</summary> */
+function show(source,caption){
+  const v=source.views.find(x=>{return x.id===picker.value})
+  const fig=document.createElement('figure')
+  const name=document.createElement('figcaption')
+  name.textContent=caption+'　'+v.size.join(' × ')
+  const frame=document.createElement('div')
+  frame.className='frame '+mode+(hotspots?' areas':'')
+  frame.style.aspectRatio=v.size.join(' / ')
+  if(mode==='text'){structure(frame,v)}
+  else{
+    const img=document.createElement('img')
+    img.src='data:image/png;base64,'+v.png
+    img.alt=[caption,v.screen,v.state].join(' ')
+    frame.append(img)
+  }
+  for(const c of v.items){
+    if(c.kind!=='button'){continue}
+    const b=place(frame,'button',c.rect,v.size)
+    b.disabled=!c.enabled
+    const words=v.labels.filter(t=>{return t.group===c.group}).map(t=>{return t.text}).join(' ')
+    b.setAttribute('aria-label',words||c.effect||c.group)
+    b.onclick=()=>{follow(c)}
+  }
+  fig.append(name,frame)
+  // 標記不接收指標事件。圖上只放序號，完整文字放在畫面下方。
+  if(focusVisible){
+    for(const [i,r] of (v.regions??[]).entries()){
+      const flag=r.hits.length?' hit':''
+      const zone=place(frame,'div',r.rect,v.size)
+      zone.className='focus-box'+flag
+      const index=document.createElement('span')
+      index.textContent=i+1
+      zone.append(index)
+      const note=document.createElement('p')
+      note.className='focus-note'+flag
+      note.textContent=(i+1)+'　'+r.name+'　'+(r.hits.length?'框線相交　'+r.hits.join('、'):'未交疊')
+      fig.append(note)
+    }
+  }
+  get('main').append(fig)
+}
+/** <summary>同一時間只顯示選定的狀態，切換不重載文件。</summary> */
+function render(){
+  get('main').replaceChildren()
+  get('output').textContent=''
+  if(edition!=='current'){show(previous,'原稿')}
+  if(edition!=='previous'){show(current,previous?'改稿':'預覽')}
+  for(const b of document.querySelectorAll('[data-edition]')){b.setAttribute('aria-pressed',b.dataset.edition===edition)}
+  for(const b of document.querySelectorAll('[data-mode]')){b.setAttribute('aria-pressed',b.dataset.mode===mode)}
+  get('#areas').setAttribute('aria-pressed',hotspots)
+  get('#areas').hidden=mode==='text'
+  get('#focus').setAttribute('aria-pressed',focusVisible)
+  get('#hint').textContent=mode==='text'?'按原框近似排字，保留量表和熱區。實線可操作，虛線停用。字形、溢出及對比請看原色。':'點畫面中的按鈕試走，或用上方選單換頁。'+(hotspots?'實線可操作，虛線停用。':'')+'這是預覽快照。'
+  if(focusVisible){
+    get('#hint').textContent=current.views[picker.selectedIndex].regions?.length?
+      '僅檢查文字、按鍵與量表的矩形範圍。相交時請核對筆畫和實圖，插畫及特效須另看。':'這一頁未指定視野範圍。'
+  }
+  history.replaceState(null,'','#'+picker.value)
+}
+for(const b of document.querySelectorAll('[data-edition]')){b.onclick=()=>{edition=b.dataset.edition;render()}}
+for(const b of document.querySelectorAll('[data-mode]')){b.onclick=()=>{mode=b.dataset.mode;render()}}
+get('#areas').onclick=()=>{hotspots=!hotspots;render()}
+get('#focus').onclick=()=>{focusVisible=!focusVisible;render()}
+picker.onchange=render
+for(const [id,step] of [['#prev',-1],['#next',1]]){
+  get(id).onclick=()=>{picker.selectedIndex=(picker.selectedIndex+step+picker.length)%picker.length;render()}
+}
+if(current.start){picker.value=current.start}
+if(current.views.some(v=>{return v.id===location.hash.slice(1)})){picker.value=location.hash.slice(1)}
+render()
+</script>
+</html>

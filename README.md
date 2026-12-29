@@ -2,7 +2,13 @@
 
 將遊戲策劃案設計成可編輯的分層 Photoshop 文件，連同共用圖片、字型及匯入清單交付 Unity UGUI（使用者介面系統）。**每個核定畫面狀態只產生一份正式 PSD**。審稿、差異比對和試走使用 PNG 或 HTML。
 
-[最新 Release（正式發行）](https://github.com/lalanbv/plan-to-ui-psd/releases/latest) · [v0.9.0 技能包](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.9.0/plan-to-ui-psd-0.9.0.zip) · [六款範例 PSD 和離線展示](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.8.0/style-study-ugui-0.8.0.zip) · [版本紀錄](CHANGELOG.md)
+[最新 Release（正式發行）](https://github.com/lalanbv/plan-to-ui-psd/releases/latest) · [v0.10.0 技能包](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.10.0/plan-to-ui-psd-0.10.0.zip) · [六款範例 PSD 和離線展示](https://github.com/lalanbv/plan-to-ui-psd/releases/download/v0.8.0/style-study-ugui-0.8.0.zip) · [版本紀錄](CHANGELOG.md)
+
+## v0.10.0 多稿比較與選擇
+
+在正式製作 PSD 前，可先將同一需求的多套預覽放在一起，比較畫面層級、文字和按鍵位置。可以先隱藏評語看圖，逐頁決定採用哪一稿，或以整套設計填入尚未決定的頁面。試走組合時，未選頁會暫用推薦，匯出選擇時仍保留空白。
+
+[實稿診斷](references/實稿診斷.md) · [多稿選擇與判斷](references/多稿選擇.md) · [版本與核對值](https://github.com/lalanbv/plan-to-ui-psd/releases/tag/v0.10.0)
 
 ## 《燈潮紀》同一份遊戲策劃，兩套實際介面
 
@@ -35,18 +41,18 @@ Claude Code 和 Codex 各自依原案設計。兩邊的生圖工單都由 Codex 
 
 ### 1. 取得發行附件
 
-從 [Releases](https://github.com/lalanbv/plan-to-ui-psd/releases) 選擇 `plan-to-ui-psd-版本.zip` 和同名 `.sha256`。GitHub 自動提供的 Source code 是開發用儲存庫快照。使用發行附件能直接取得正確的技能目錄。`tide-*.zip` 和前版的 `style-study-ugui-0.8.0.zip` 是可選範例，解壓到技能目錄之外。
+從 [v0.10.0 發行頁](https://github.com/lalanbv/plan-to-ui-psd/releases/tag/v0.10.0) 下載 `plan-to-ui-psd-0.10.0.zip`。發行說明提供 SHA-256 核對值。GitHub 自動產生的原始碼壓縮檔是開發倉庫快照。先前版本的可選範例請解壓到技能目錄之外。
 
 在下載目錄核對檔案。
 
 ```sh
 # macOS
-shasum -a 256 -c plan-to-ui-psd-0.9.0.sha256
+shasum -a 256 plan-to-ui-psd-0.10.0.zip
 # Linux
-sha256sum -c plan-to-ui-psd-0.9.0.sha256
+sha256sum plan-to-ui-psd-0.10.0.zip
 ```
 
-PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.9.0.zip -Algorithm SHA256` 與核對檔比對。解壓後確認只有一層 `plan-to-ui-psd/SKILL.md`。已安裝舊版時先移出舊目錄，保留自己的工作專案，再放入新版本。
+PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.10.0.zip -Algorithm SHA256` 與發行頁的核對值比對。解壓後確認只有一層 `plan-to-ui-psd/SKILL.md`。已安裝舊版時先移出舊目錄，保留自己的工作專案，再放入新版本。
 
 ### 2. 讓代理找到技能
 
@@ -60,7 +66,7 @@ PowerShell 可使用 `Get-FileHash .\plan-to-ui-psd-0.9.0.zip -Algorithm SHA256`
 
 ```sh
 mkdir -p .agents/skills
-unzip -n "$HOME/Downloads/plan-to-ui-psd-0.9.0.zip" -d .agents/skills
+unzip -n "$HOME/Downloads/plan-to-ui-psd-0.10.0.zip" -d .agents/skills
 cd .agents/skills/plan-to-ui-psd
 node scripts/ui.mjs setup
 ```
@@ -132,6 +138,17 @@ printf '%s\n' "$WORK/StyleStudy.html" "$BUILD/UGUI"
 | `showcase <建置目錄> <新檔.html> [驗收目錄]` | 輸出單一可離線展示檔，選填同批 Unity 驗收資料 |
 | `sample <新目錄>` | 建立六份範例的共用工作區和原案，不會寫入現有專案 |
 
+### 從自己的預覽製作選稿頁
+
+從技能根目錄執行以下兩個獨立工具。前後稿對照使用 `preview` 回傳的目錄，選稿室則以評析檔配對同案的不同設計。請為輸出指定新的位置。
+
+```sh
+node scripts/composition.mjs "改稿預覽目錄" "前後對照.html" "原稿預覽目錄"
+node scripts/selections.mjs "評析.json" "離線選稿室"
+```
+
+[評析檔格式與範例](references/多稿選擇.md) · [如何檢查樣板感](references/實稿診斷.md) · [跨類型遊戲構圖](references/跨類型介面構圖.md)
+
 ### 設計與精度
 
 1. [遊戲介面](references/遊戲介面.md) 依玩家任務選擇資訊層級、留白、網格、錨點、共用元件、路徑和外部事件。
@@ -201,6 +218,8 @@ npm --prefix scripts test
 python3 scripts/sm/check_single.py "$BUILD/UGUI"
 python3 tools/package.py
 ```
+
+v0.10.0 在 macOS 上以 Node.js 26 通過 53 項測試，並用解壓後的技能包在獨立快取核對預覽、建置、差異與展示。驗收範圍不含本版的引擎匯入、Photoshop 開啟或真機測試。
 
 v0.9.0 在 macOS Apple Silicon 上以 Node.js 26 驗證，隨包與指定原生工具模式各通過 47 項測試。另從發行壓縮包解壓，停用原生工具，以獨立快取重建兩案。18 份 PSD、18 張預覽、兩張圖集、座標表和命名表均與交付成品逐檔一致。正式匯入與差異見 [九頁雙稿報告](docs/tide-study.md)。
 

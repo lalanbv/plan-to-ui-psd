@@ -1,0 +1,275 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選稿室 · 遊戲介面</title>
+<style>
+:root{--ink:#242923;--soft:#59615e;--tide:#006557;--border:#d5d7cf;--gold:#9a3f23;background:#f7f7f2;color:var(--ink);font:15px/1.55 system-ui,"PingFang TC",sans-serif}
+*{box-sizing:border-box}body{margin:0}header,section,main,footer,nav{width:min(96%,1760px);margin:auto}
+header,.row,nav,.side,.tools,.options,.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:18px 0 13px;gap:18px}strong,button,select,b{font-weight:630}header strong{font:800 23px/1.3 "Songti TC",serif;letter-spacing:.08em}
+header strong::before{content:'◩';color:var(--tide);margin-right:10px}button,select,input{font:inherit;color:inherit;border:1px solid #c4c9c2;border-radius:5px;padding:6px 12px;background:#fff;cursor:pointer}
+button,select{font-size:14px;font-weight:560;min-height:35px}
+button:hover,select:hover,.thumb:hover{border-color:var(--tide);color:var(--tide)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #eb9530;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.active,.active:hover,button[aria-pressed=true],.chosen{background:var(--tide);color:white;border-color:var(--tide)}
+.auto{margin-left:auto}#status,small{font-size:13px;color:var(--soft)}#status{font-variant-numeric:tabular-nums}
+nav{gap:0;border-block:1px solid var(--border);flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+nav button{white-space:nowrap;flex:1;padding:10px 12px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft)}
+nav .here{color:var(--tide);border-bottom-color:var(--tide);font-weight:700}nav .picked:after{content:' ✓';color:var(--tide)}
+section{padding:18px 0 12px}.toolbar{justify-content:space-between}.tools{gap:6px}
+h1{font-size:clamp(17px,1.52vw,25px);line-height:1.45;margin:0;font-weight:640}
+h1 span{font-size:14px;letter-spacing:.04em;color:var(--tide);font-weight:600;margin-right:14px}summary{cursor:pointer;color:var(--tide);font-size:14px;font-weight:600}
+details{margin-top:9px}#verdict{padding:9px 0 0;max-width:95ch}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+main.single{display:block;max-width:min(1400px,96%,calc((100vh - 230px)*1.7778));min-width:min(95%,650px)}
+article{min-width:0}.side{margin:5px 0 9px;gap:8px}.side b{font:650 16px/1.2 system-ui}.side select{max-width:50%}
+.frame{position:relative;background:#0a1b24;line-height:0}.frame img{width:100%;height:auto;display:block}
+.gray .frame img,.gray .thumb img{filter:grayscale(1)}
+.frame button{position:absolute;min-height:0;padding:0;border:none;border-radius:0;background:transparent;color:transparent}
+.frame button:enabled:hover,.frame button:focus-visible,.hot .frame button{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #007d7c;background:#23ccae44}
+.hot .frame button:disabled{box-shadow:inset 0 0 0 3px #fff;background:repeating-linear-gradient(45deg,#8c2525a6,#8c2525a6 6px,transparent 6px,transparent 10px);opacity:1}
+.review{padding:9px 0 0;line-height:1.6;font-size:14px}.review strong{color:var(--tide);font-size:13px;margin-right:10px}.review div+div strong{color:var(--gold)}
+.review small{display:block;margin-top:5px}footer{padding:14px 0 30px;margin-top:15px;border-top:1px solid var(--border)}
+.options{align-items:flex-start;margin:10px 0 16px;gap:14px}.thumb{width:clamp(115px,13vw,195px);padding:3px;background:transparent;border-color:transparent;border-radius:3px;font-size:13px;text-align:left}
+.thumb img{width:100%;display:block;margin-bottom:5px}.thumb.pair{border:1px solid #50877d}.thumb span{color:var(--tide);float:right}
+#note{min-width:135px;flex:1;background:#fff;cursor:text;font-size:14px}#info{color:var(--soft);font-size:13px;margin:10px 0 2px}
+[hidden]{display:none!important}
+@media(max-width:850px){header,main,section,nav,footer{width:94%}header{gap:9px;padding-top:12px}header strong{font-size:19px}header .auto{margin:0}main{grid-template-columns:1fr}.side{gap:5px}.side select{max-width:42%}button,select{padding:5px 8px}section{padding-top:12px}h1 span{display:block}#status{width:100%}.options{gap:6px}.thumb{width:30%}#note{flex-basis:100%}}
+</style>
+<header><strong>選稿室</strong><select id="project" aria-label="遊戲"></select>
+<select id="suite" aria-label="試走整套方案"></select><span class="auto" id="status"></span><button id="save">匯出選擇</button><button id="restore">載入</button><input id="upload" type="file" accept=".json" hidden>
+<button class="active" id="try">試走組合</button></header>
+<nav id="pages" aria-label="畫面"></nav>
+<section><div class="toolbar"><h1 id="task"></h1><div class="tools">
+<button id="swap">左右互換</button><button id="hide">只看圖</button><button id="grey">灰階</button><button id="zones">顯示熱區</button></div></div>
+<details id="read"><summary>看答案與推薦理由</summary><div id="verdict"></div></details></section>
+<main></main>
+<footer>
+<div id="library"><div class="row"><strong id="caption">本頁方案</strong><small>點縮圖換右稿，點畫面中的遊戲按鍵同步翻頁。</small></div><div class="options"></div></div>
+<div class="row" id="decision"><b id="result"></b><button id="clear">撤銷這頁</button><input id="note" maxlength="500" placeholder="記下原因或還想調整的地方" aria-label="選稿備註"><button id="next">下一個待選頁 →</button></div>
+<p id="info" role="status"></p>
+</footer>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+'use strict'
+const $=q=>{return document.querySelector(q)}
+const {projects,edition}=JSON.parse($('#data').textContent)
+const key='ui-choices:'+edition
+let suite='',project=projects[0],page,pair,answers={},pairs=new Map(),mode='compare',blind=false,solo=0,canSave=true
+/** <summary>文字只作文字節點，避免把案名和操作描述解析成網頁語法。</summary> */
+function el(tag,text,cls){
+ const node=document.createElement(tag)
+ if(text!==undefined){node.textContent=text}
+ if(cls){node.className=cls}
+ return node
+}
+/** <summary>按鈕與選單同時支援鍵盤及滑鼠。</summary> */
+function btn(t,fn,cls){const b=el('button',t,cls);b.onclick=fn;return b}
+/** <summary>保留顯示文案與穩定值的對應。</summary> */
+function option(text,value){const o=el('option',text);o.value=value;return o}
+/** <summary>保留跨頁方案名稱。只有同一批次、同一專案及仍存在的選項可載入。</summary> */
+function token(g=project,p=page){return JSON.stringify([g.name,p.id])}
+/** <summary>完整驗證後一次切換選稿。</summary> */
+function read(data){
+ if(!data||data.edition!==edition||!Array.isArray(data.picks)){throw Error('請選用同一批次的選稿檔')}
+ const next={}
+ for(const it of data.picks){
+   const g=projects.find(g=>{return g.name===it.project})
+   const p=g?.pages.find(p=>{return p.id===it.view})
+   const i=p?.variants.findIndex(v=>{return v.names.includes(it.choice)})
+   if(!p||it.choice===undefined||typeof it.note!=='string'||it.note.length>500||(it.choice!==null&&i<0)||next[token(g,p)]){throw Error('選稿內容不符')}
+   next[token(g,p)]={i:it.choice===null?null:i,note:it.note}
+ }
+ answers=next
+}
+/** <summary>明確列出未選頁。推薦在試走時可補位，永不寫成使用者決定。</summary> */
+function pack(){
+ const picks=[]
+ for(const g of projects){for(const p of g.pages){
+   const item=answers[token(g,p)],v=p.variants[item?.i]
+   picks.push({project:g.name,view:p.id,title:p.title,choice:v?.names[0]??null,sources:v?.names??[],note:item?.note??''})
+ }}
+ return {edition,picks}
+}
+/** <summary>瀏覽器不允許檔案保存時提示手動匯出。</summary> */
+function store(){
+ try{localStorage.setItem(key,JSON.stringify(pack()));canSave=true}catch{canSave=false}
+ tip()
+}
+/** <summary>區分本地保存與外部檔案。</summary> */
+function tip(){
+ $('#info').textContent=(canSave?'選擇保存在本機瀏覽器，換裝置前請匯出。':'此視窗無法保存，關閉前請匯出。')+
+ '試走使用固定畫面，待選頁暫用推薦。短邊與對比只用來檢查操作和閱讀。'
+}
+/** <summary>未選頁面保留空白。</summary> */
+function answer(p=page){return answers[token(project,p)]??{i:null,note:''}}
+/** <summary>每頁保存自己的左右對照，不將甲頁順序硬套到乙頁。</summary> */
+function go(id){
+ page=project.pages.find(p=>{return p.id===id})
+ if(!pairs.has(token())){pairs.set(token(),[...page.pair])}
+ pair=pairs.get(token())
+ $('#read').open=false
+ render()
+ const nav=$('.here')
+ if(nav.offsetLeft<$('#pages').scrollLeft||nav.offsetLeft+nav.offsetWidth>$('#pages').scrollLeft+$('#pages').clientWidth){$('#pages').scrollLeft=nav.offsetLeft-28}
+}
+/** <summary>只修改本頁的選項，保留備註。</summary> */
+function choose(i){answers[token()]={...answer(),i};store();render()}
+/** <summary>挑到對側時直接互換以避免重複比較。</summary> */
+function replace(slot,index){
+ const other=pair.indexOf(index)
+ if(other!==-1){pair[other]=pair[slot]}
+ pair[slot]=index
+ render()
+}
+/** <summary>盲看使用序號，其餘狀態列出共用方案。</summary> */
+function name(i){return blind?'方案 '+(i+1):page.variants[i].names.join(' · ')}
+/** <summary>將原始邏輯像素按預覽尺寸化為百分比，禁用按鍵保持不可點擊。</summary> */
+function draw(i,slot){
+ const v=page.variants[i],a=el('article'),bar=el('div',undefined,'side')
+ const play=mode==='play'
+ if(play){
+   bar.append(el('b',page.title),el('span',suite?'整套　'+suite:(answer().i===null?'暫用推薦　':'已選　')+name(i)),btn('回到起點',()=>{go(project.entry)},'auto'))
+   if(suite){
+     const fill=btn('這套填入待選頁',()=>{
+       for(const p of project.pages){
+         if(answer(p).i===null){
+           const index=p.variants.findIndex(alt=>{return alt.names.includes(suite)})
+           answers[token(project,p)]={...answer(p),i:index}
+         }
+       }
+       store()
+       suite=''
+       mode='compare'
+       render()
+     })
+     fill.disabled=project.pages.every(p=>{return answer(p).i!==null})
+     bar.append(fill)
+   }
+ }else{
+   bar.append(el('b',slot===0?'甲':'乙'))
+   const list=el('select')
+   list.setAttribute('aria-label',slot===0?'左稿':'右稿')
+   page.variants.forEach((_,k)=>{list.append(option(name(k),k))})
+   list.value=i
+   list.onchange=()=>{replace(slot,Number(list.value))}
+   bar.append(list,btn(mode==='solo'?'回到並排':'放大',()=>{solo=slot;mode=mode==='solo'?'compare':'solo';render()},'auto'))
+   const picked=i===answer().i
+   bar.append(btn(picked?'✓ 已選':'選這稿',()=>{choose(picked?null:i)},picked?'chosen':''))
+ }
+ const f=el('div',undefined,'frame'),im=el('img')
+ im.src='art/'+v.image+'.png';im.alt=page.title+' '+name(i);im.width=page.size[0];im.height=page.size[1]
+ f.append(im)
+ const [w,h]=page.size
+ for(const c of v.controls){
+   const b=btn('',()=>{if(c.enabled){go(c.to);if(window.scrollY>180){$('main').scrollIntoView({block:'start'})}}})
+   b.disabled=!c.enabled
+   const [x,y,bw,bh]=c.rect
+   Object.assign(b.style,{left:100*x/w+'%',top:100*y/h+'%',width:100*bw/w+'%',height:100*bh/h+'%'})
+   b.title=c.enabled?(c.effect||'前往下一頁'):'目前不可用'
+   b.setAttribute('aria-label',b.title);f.append(b)
+ }
+ a.append(bar,f)
+ if(!play&&!blind){
+   const review=el('div',undefined,'review')
+   for(const [what,why] of [['優點',v.pro],['取捨',v.con]]){
+     const row=el('div')
+     row.append(el('strong',what),why);review.append(row)
+   }
+   review.append(el('small','按鍵最短邊 '+(v.tap===null?'無操作':v.tap+' 像素')+'　·　最低文字對比 '+(v.contrast??'未量測')+'　·　可點 '+v.controls.filter(c=>{return c.enabled}).length+' 處'))
+   a.append(review)
+ }
+ return a
+}
+/** <summary>比較、單稿和試走共享頁面與選擇。看圖模式隱藏方案名稱與評語。</summary> */
+function render(){
+ const play=mode==='play',single=mode!=='compare'||pair.length<2
+ $('#suite').replaceChildren(option('整套預覽…',''),...project.suites.map(s=>{return option(s,s)}))
+ $('#suite').value=suite
+ const mine=answer(),count=project.pages.filter(p=>{return answer(p).i!==null}).length
+ $('#status').textContent=project.suites.length+' 套　已選 '+count+' / '+project.pages.length+' 頁'
+ $('#pages').replaceChildren(...project.pages.map(p=>{
+   const b=btn(p.title,()=>{go(p.id)},(p===page?'here ':'')+(answer(p).i!==null?'picked':''))
+   if(p===page){b.setAttribute('aria-current','page')}
+   return b
+ }))
+ $('#task').replaceChildren(el('span',play?(suite?'整套預覽　／　固定存檔':'試走組合　／　固定存檔'):page.title),play?'點畫面中的遊戲按鍵前進':page.task)
+ $('#read').hidden=play||blind
+ $('#verdict').replaceChildren(el('strong',page.answer),el('div','建議選「'+page.variants[page.best].names[0]+'」　'+page.reason))
+ $('#try').textContent=play?'返回選稿':'試走組合'
+ $('#swap').hidden=play||pair.length<2
+ $('#hide').hidden=play
+ $('#hide').setAttribute('aria-pressed',String(blind))
+ $('#hide').textContent=blind?'顯示評語':'只看圖'
+ const main=$('main')
+ main.className=single?'single':''
+ if(solo>=pair.length){solo=0}
+ if(play){
+   const variant=suite?page.variants.findIndex(v=>{return v.names.includes(suite)}):mine.i??page.best
+   main.replaceChildren(draw(variant,0))
+ }
+ else if(single){main.replaceChildren(draw(pair[solo],solo))}
+ else{main.replaceChildren(draw(pair[0],0),draw(pair[1],1))}
+ $('#library').hidden=play
+ $('#library small').textContent=pair.length===1?'各套共用此畫面。':mode==='solo'?'點縮圖切換方案。':'點縮圖換右稿，點畫面中的遊戲按鍵同步翻頁。'
+ $('#decision').hidden=play
+ $('#caption').textContent='本頁 '+page.variants.length+' 稿'
+ $('.options').replaceChildren(...page.variants.map((v,i)=>{
+   const slot=pair.indexOf(i)
+   const b=btn('',()=>{if(slot!==-1){solo=slot;mode='solo';render()}else{replace(mode==='solo'?solo:pair.length-1,i)}},'thumb'+(slot>=0?' pair':''))
+   const im=el('img')
+   im.src='art/'+v.image+'.png';im.alt=''
+   b.append(im,el('span',(mine.i===i?'✓ ':'')+(slot===0?'甲':slot===1?'乙':'')),blind?'方案 '+(i+1):v.names[0])
+   b.title=name(i)
+   return b
+ }))
+ $('#result').textContent=mine.i===null?'這頁待選':'已選　'+name(mine.i)
+ $('#clear').disabled=mine.i===null
+ $('#note').value=mine.note
+ $('#next').disabled=count===project.pages.length
+ tip()
+}
+/** <summary>使用者按下試走後回到遊戲入口，離開試走可接著判斷所在頁。</summary> */
+$('#suite').onchange=e=>{
+ suite=e.target.value
+ mode=suite?'play':'compare'
+ blind=false
+ if(suite){go(project.entry)}else{render()}
+}
+$('#try').onclick=()=>{suite='';if(mode==='play'){mode='compare';render()}else{mode='play';blind=false;go(project.entry)}}
+/** <summary>跳過已選頁面，循環至下一個未判斷的狀態。</summary> */
+$('#next').onclick=()=>{
+ const at=project.pages.indexOf(page)
+ for(let j=1;j<=project.pages.length;j++){
+   const p=project.pages[(at+j)%project.pages.length]
+   if(answer(p).i===null){mode='compare';go(p.id);break}
+ }
+}
+$('#clear').onclick=()=>{choose(null)}
+$('#note').oninput=()=>{answers[token()]={...answer(),note:$('#note').value};store()}
+$('#swap').onclick=()=>{pair.reverse();render()}
+$('#hide').onclick=()=>{blind=!blind;$('#read').open=false;render()}
+for(const [id,cls] of [['#grey','gray'],['#zones','hot']]){
+ $(id).onclick=()=>{$(id).setAttribute('aria-pressed',String(document.body.classList.toggle(cls)))}
+}
+/** <summary>匯出全部專案和空白決定，便於還原同一份審稿。</summary> */
+$('#save').onclick=()=>{
+ const a=el('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(pack(),null,2)],{type:'application/json'}))
+ a.download='我的選稿.json';a.click();setTimeout(()=>{URL.revokeObjectURL(a.href)},1500)
+}
+$('#restore').onclick=()=>{$('#upload').click()}
+/** <summary>核對外部選稿的批次與方案後才更新本機紀錄。</summary> */
+$('#upload').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file){return}
+ try{
+   if(file.size>2e6){throw Error('檔案超出大小限制')}
+   const raw=JSON.parse(await file.text())
+   if(!Object.keys(answers).length||confirm('以這個檔案取代目前所有專案的選擇和備註？')){read(raw);store();render()}
+ }catch(err){$('#info').textContent='無法載入。'+err.message}
+ e.target.value=''
+}
+projects.forEach((p,i)=>{$('#project').append(option(p.name,i))})
+$('#project').onchange=e=>{project=projects[Number(e.target.value)];suite='';mode='compare';go(project.start)}
+try{const cached=localStorage.getItem(key);if(cached){read(JSON.parse(cached))}}catch{canSave=false}
+go(project.start)
+</script></html>
